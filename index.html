@@ -208,7 +208,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1.4rem
 </main>
 <a class="callbar js-call" href="#contatti"><svg aria-hidden="true"><use href="#i-phone"></use></svg>Chiama ora</a>
 <footer><div class="wrap"><span>© Chianucci – Rosaldo &amp; Luciano</span><span>Autosalone · Multimarche · Autonoleggio</span></div></footer>
-<script type="application/json" id="site-data">{"sheetId":"1451j2DPU3WMp63h8QoykVbQmp1oryOF8pdF0dh72Y7o","sheetCsvUrl":"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvaXYY8A1vl7qIe0ml2MBn5fHNZTF0KZl612MiWmGt7Mqg_weWLaOpVDBQyQBaK_8c8wx6X8_IB3fy/pub?output=csv","phone":"0575 591590","address":"Via Firenze 11/16","hours":"Lunedì–Venerdì: 8:30–12:30 / 14:30–19:30\nSabato: 8:30–12:30","sale":[],"rent":[]}</script>
+<script type="application/json" id="site-data">{"sheetId":"1451j2DPU3WMp63h8QoykVbQmp1oryOF8pdF0dh72Y7o","sheetGid":"232620259","sheetCsvUrl":"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvaXYY8A1vl7qIe0ml2MBn5fHNZTF0KZl612MiWmGt7Mqg_weWLaOpVDBQyQBaK_8c8wx6X8_IB3fy/pub?output=csv","phone":"0575 591590","address":"Via Firenze 11/16","hours":"Lunedì–Venerdì: 8:30–12:30 / 14:30–19:30\nSabato: 8:30–12:30","sale":[],"rent":[]}</script>
 <script>
 document.querySelectorAll('.tile').forEach(function(t){t.addEventListener('click',function(){
 var id=t.dataset.p,p=document.getElementById(id),open=p.hidden;
@@ -333,7 +333,7 @@ function gviz(id){
    res(lines.join('\n'));
   };
   sc.onerror=function(){done();rej(new Error('gviz bloccato'))};
-  sc.src='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?headers=1&tqx=out:json;responseHandler:'+cb+'&_='+Date.now();
+  sc.src='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?headers=1'+(D.sheetGid?'&gid='+D.sheetGid:'')+'&tqx=out:json;responseHandler:'+cb+'&_='+Date.now();
   document.head.appendChild(sc);
  });
 }
@@ -350,7 +350,8 @@ function showErr(msg){
 }
 try{var cached=localStorage.getItem(KEY);if(cached){loadFromCsv(cached);render()}}catch(e){}
 if(csvUrl||D.sheetId){
- var bust=csvUrl?withBust(csvUrl):'';
+ var pub=csvUrl;if(pub&&D.sheetGid&&pub.indexOf('gid=')===-1)pub+=(pub.indexOf('?')===-1?'?':'&')+'gid='+D.sheetGid+'&single=true';
+ var bust=pub?withBust(pub):'';
  var s1=function(){return tryAll([bust],0)};s1.label='diretto';
  var s2=function(){return D.sheetId?gviz(D.sheetId):Promise.reject(new Error('manca id'))};s2.label='gviz';
  var s3=function(){return tryAll(['https://corsproxy.io/?url='+encodeURIComponent(bust),'https://api.allorigins.win/raw?url='+encodeURIComponent(bust)],0)};s3.label='proxy';
