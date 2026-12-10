@@ -223,6 +223,15 @@ function $(s){return document.querySelector(s)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function dg(p){return (p||'').replace(/[^\d+]/g,'')}
 function photos(c){return c.photos&&c.photos.length?c.photos:(c.photo?[c.photo]:[])}
+function fast(u,w){
+ if(!/^https?:/i.test(u)||u.indexOf('wsrv.nl')!==-1)return u;
+ return 'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w='+w+'&q=75&output=webp';
+}
+function setImg(img,u,w){
+ img.decoding='async';
+ img.onerror=function(){img.onerror=null;img.src=u};
+ img.src=fast(u,w);
+}
 function photoSrc(id){
  id=(id||'').trim();
  var bb=id.match(/\[img\]\s*([^\[\s]+)\s*\[\/img\]/i);
@@ -300,8 +309,8 @@ function loadFromCsv(text){
 function fill(sel,list,rent){var box=$(sel);box.innerHTML='';
  if(!list||!list.length){box.appendChild(el('p','empty','Stiamo aggiornando le auto. Chiamaci per sapere cosa abbiamo!'));return}
  list.forEach(function(c){var a=el('article','car'),ps=photos(c);
-  if(ps.length){var i=el('img','ph');i.src=photoSrc(ps[0]);i.alt=c.name||'Auto';i.loading='lazy';var fr=el('div','frame');fr.appendChild(i);a.appendChild(fr);
-   if(ps.length>1){var t=el('div','thumbs');ps.forEach(function(id){var b=el('img','th');b.src=photoSrc(id);b.alt='';b.loading='lazy';b.onclick=function(){i.src=photoSrc(id)};t.appendChild(b)});a.appendChild(t)}}
+  if(ps.length){var i=el('img','ph');setImg(i,photoSrc(ps[0]),900);i.alt=c.name||'Auto';i.loading='lazy';var fr=el('div','frame');fr.appendChild(i);a.appendChild(fr);
+   if(ps.length>1){var t=el('div','thumbs');ps.forEach(function(id){var b=el('img','th');setImg(b,photoSrc(id),160);b.alt='';b.loading='lazy';b.onclick=function(){setImg(i,photoSrc(id),900)};t.appendChild(b)});a.appendChild(t)}}
   else{a.insertAdjacentHTML('beforeend','<svg class="ci" aria-hidden="true"><use href="#i-car"/></svg>')}
   a.appendChild(el('h3','',c.name||'Auto'));
   var ls=(c.details||'').split(/\n|\|/).map(function(x){return x.trim()}).filter(Boolean);
@@ -355,6 +364,9 @@ function showErr(msg){
  d.textContent='(Solo per te) Impossibile leggere il foglio: '+msg+' ['+errs.join(' | ')+']';
  document.body.appendChild(d);
 }
+var dbgEl=null;
+function dbg(t,c){if(location.hash!=='#debug')return;if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99998;font:14px/1.4 sans-serif;padding:10px 14px;color:#fff';document.body.appendChild(dbgEl)}dbgEl.style.background=c;dbgEl.textContent=t}
+dbg('Versione 6 caricata. Sto leggendo il foglio...','#555');
 try{var cached=localStorage.getItem(KEY);if(cached){loadFromCsv(cached);render()}}catch(e){}
 if(csvUrl||D.sheetId){
  var pub=csvUrl;if(pub&&D.sheetGid&&pub.indexOf('gid=')===-1)pub+=(pub.indexOf('?')===-1?'?':'&')+'gid='+D.sheetGid+'&single=true';
@@ -364,7 +376,7 @@ if(csvUrl||D.sheetId){
  var s2=function(){return D.sheetId?gviz(D.sheetId):Promise.reject(new Error('manca id'))};s2.label='gviz';
  var s3=function(){return tryAll(['https://corsproxy.io/?url='+encodeURIComponent(bust),'https://api.allorigins.win/raw?url='+encodeURIComponent(bust)],0)};s3.label='proxy';
  runSteps(csvUrl?[s1,s2,s3]:[s2],0)
-  .then(function(txt){loadFromCsv(txt);render();try{localStorage.setItem(KEY,txt)}catch(e){}})
+  .then(function(txt){loadFromCsv(txt);render();try{localStorage.setItem(KEY,txt)}catch(e){}dbg('Versione 6 OK: lette '+D.sale.length+' auto in vendita e '+D.rent.length+' a noleggio.','#1b7f3b')})
   .catch(function(err){console.warn('Errore caricamento Google Sheet:',err);showErr(err.message)});
 }
 })();
