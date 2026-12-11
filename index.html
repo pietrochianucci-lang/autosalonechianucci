@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chianucci – Autosalone multimarche e autonoleggio</title>
 <meta name="description" content="Chianucci: autosalone multimarche e autonoleggio. Scopri le auto in vendita e a noleggio e chiamaci.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://docs.google.com"><link rel="preconnect" href="https://wsrv.nl"><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap"></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://docs.google.com"><link rel="preconnect" href="https://wsrv.nl"><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;family=Barlow+Condensed:wght@700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&amp;family=Barlow+Condensed:wght@700&amp;display=swap"></noscript>
 <style>
 :root{--ink:#0d1b33;--muted:#55657f;--night:#0a1426;--night2:#0f1b30;--night3:#16284a;--blue:#1f63c9;--sky:#4a9bf0;--red:#d5232b;--line:#d3deee;--soft:#eaf1fb;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-behavior:smooth;scroll-padding-top:1rem}
@@ -26,7 +26,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
 .hero .wrap{position:relative;z-index:1}
 .plate{margin:0 auto;max-width:20rem;padding:.8rem 1rem;background:#fff;border-radius:.4rem;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 1rem 2rem rgba(0,0,0,.4)}
 .plate img{display:block;width:100%;height:auto}
-.eyebrow{margin:1.8rem 0 .8rem;font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:#9fb6d9;font-weight:500}
+.eyebrow{margin:1.8rem 0 .8rem;font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;color:#9fb6d9;font-weight:600}
 .hero h1{font-size:clamp(2.7rem,11vw,5.4rem);letter-spacing:.05em}
 .hero h1 span{display:block;color:#8fc4ff}
 .lead{max-width:30rem;margin:1.1rem auto 1.7rem;font-size:1.15rem;color:#c3d1e8}
@@ -84,7 +84,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
 .ct>div{padding:1.3rem;border:1px solid var(--line);background:#fff;text-align:center}
 .ct svg{width:3rem;height:3rem;padding:.7rem;background:var(--soft);color:var(--blue);margin-bottom:.4rem}
 .ct h3{font-size:1.5rem}.ct p{margin:.2rem 0 0;color:var(--muted);white-space:pre-line}
-.lnk{display:inline-block;margin-top:.5rem;color:var(--blue);font-weight:500}
+.lnk{display:inline-block;margin-top:.5rem;color:var(--blue);font-weight:600}
 footer{background:var(--night);color:#fff;padding:1.6rem 0 2rem;font-size:.95rem;text-align:center}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1.4rem}
 .callbar{position:fixed;left:.8rem;right:.8rem;bottom:calc(.8rem + env(safe-area-inset-bottom,0px));z-index:45;display:flex;justify-content:center;align-items:center;gap:.5rem;padding:.95rem;border-radius:.15rem;background:var(--red);color:#fff;font:600 .95rem Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;box-shadow:0 .6rem 1.4rem rgba(0,0,0,.3)}
@@ -225,13 +225,48 @@ function dg(p){return (p||'').replace(/[^\d+]/g,'')}
 function photos(c){return c.photos&&c.photos.length?c.photos:(c.photo?[c.photo]:[])}
 function fast(u,w){
  if(!/^https?:/i.test(u)||u.indexOf('wsrv.nl')!==-1)return u;
- return 'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w='+w+'&q=75&output=webp';
+ return 'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w='+w+'&we&q='+(w<=200?60:70)+'&output=webp';
+}
+function photon(u,w){
+ if(!/^https?:/i.test(u))return u;
+ return 'https://i0.wp.com/'+u.replace(/^https?:\/\//i,'')+'?w='+w+'&quality='+(w<=200?60:70);
+}
+var Q=[],active=0,MAXLOAD=4;
+function pump(){while(active<MAXLOAD&&Q.length){var t=Q.shift();startLoad(t[0],t[1],t[2])}}
+function giveUp(img){
+ if(img.className==='th'){img.style.display='none'}
+ else{img.insertAdjacentHTML('afterend','<svg class="ci" aria-hidden="true"><use href="#i-car"/></svg>');img.style.display='none'}
+}
+function startLoad(img,u,w){
+ active++;
+ var cands=(w<=200?[fast(u,w),photon(u,w)]:[fast(u,w),photon(u,w),u]).filter(function(x,k,a){return a.indexOf(x)===k});
+ var k=0,round=0,timer=null,finished=false;
+ function end(ok){if(finished)return;finished=true;clearTimeout(timer);img.onload=img.onerror=null;active--;if(!ok)giveUp(img);pump()}
+ function next(){
+  clearTimeout(timer);
+  if(k>=cands.length){
+   if(round<1){round++;k=0;timer=setTimeout(next,1500);return}
+   end(false);return;
+  }
+  var c=cands[k++];
+  if(round)c+=(c.indexOf('?')===-1?'?':'&')+'_r='+Date.now();
+  img.onload=function(){end(true)};
+  img.onerror=next;
+  timer=setTimeout(next,c.indexOf(u)===0||c.indexOf('?_r=')>-1&&c.indexOf(u)===0?30000:20000);
+  img.src=c;
+ }
+ next();
+}
+var io=null;
+if('IntersectionObserver' in window){
+ io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);var d=e.target.__ld;if(d){Q.push([e.target,d[0],d[1]]);pump()}}})},{rootMargin:'400px'});
 }
 function setImg(img,u,w){
  img.decoding='async';
- img.onerror=function(){img.onerror=null;img.src=u};
- img.src=fast(u,w);
+ img.__ld=[u,w];
+ if(io)io.observe(img);else{Q.push([img,u,w]);pump()}
 }
+function loadNow(img,u,w){img.style.display='';Q.unshift([img,u,w]);pump()}
 function photoSrc(id){
  id=(id||'').trim();
  var bb=id.match(/\[img\]\s*([^\[\s]+)\s*\[\/img\]/i);
@@ -309,8 +344,8 @@ function loadFromCsv(text){
 function fill(sel,list,rent){var box=$(sel);box.innerHTML='';
  if(!list||!list.length){box.appendChild(el('p','empty',(!D.__done&&(D.sheetCsvUrl||D.sheetId))?'Caricamento delle auto…':'Stiamo aggiornando le auto. Chiamaci per sapere cosa abbiamo!'));return}
  list.forEach(function(c){var a=el('article','car'),ps=photos(c);
-  if(ps.length){var i=el('img','ph');setImg(i,photoSrc(ps[0]),900);i.alt=c.name||'Auto';i.loading='lazy';var fr=el('div','frame');fr.appendChild(i);a.appendChild(fr);
-   if(ps.length>1){var t=el('div','thumbs');ps.forEach(function(id){var b=el('img','th');setImg(b,photoSrc(id),160);b.alt='';b.loading='lazy';b.onclick=function(){setImg(i,photoSrc(id),900)};t.appendChild(b)});a.appendChild(t)}}
+  if(ps.length){var i=el('img','ph');setImg(i,photoSrc(ps[0]),800);i.alt=c.name||'Auto';i.loading='lazy';var fr=el('div','frame');fr.appendChild(i);a.appendChild(fr);
+   if(ps.length>1){var t=el('div','thumbs');ps.forEach(function(id){var b=el('img','th');setImg(b,photoSrc(id),140);b.alt='';b.loading='lazy';b.onclick=function(){loadNow(i,photoSrc(id),800)};t.appendChild(b)});a.appendChild(t)}}
   else{a.insertAdjacentHTML('beforeend','<svg class="ci" aria-hidden="true"><use href="#i-car"/></svg>')}
   a.appendChild(el('h3','',c.name||'Auto'));
   var ls=(c.details||'').split(/\n|\|/).map(function(x){return x.trim()}).filter(Boolean);
@@ -366,7 +401,7 @@ function showErr(msg){
 }
 var dbgEl=null;
 function dbg(t,c){if(location.hash!=='#debug')return;if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99998;font:14px/1.4 sans-serif;padding:10px 14px;color:#fff';document.body.appendChild(dbgEl)}dbgEl.style.background=c;dbgEl.textContent=t}
-dbg('Versione 7 caricata. Sto leggendo il foglio...','#555');
+dbg('Versione 9 caricata. Sto leggendo il foglio...','#555');
 try{var cached=localStorage.getItem(KEY);if(cached){loadFromCsv(cached);render()}}catch(e){}
 if(csvUrl||D.sheetId){
  var pub=csvUrl;if(pub&&D.sheetGid&&pub.indexOf('gid=')===-1)pub+=(pub.indexOf('?')===-1?'?':'&')+'gid='+D.sheetGid+'&single=true';
@@ -376,7 +411,7 @@ if(csvUrl||D.sheetId){
  var s2=function(){return D.sheetId?gviz(D.sheetId):Promise.reject(new Error('manca id'))};s2.label='gviz';
  var s3=function(){return tryAll(['https://corsproxy.io/?url='+encodeURIComponent(bust),'https://api.allorigins.win/raw?url='+encodeURIComponent(bust)],0)};s3.label='proxy';
  runSteps(csvUrl?[s1,s2,s3]:[s2],0)
-  .then(function(txt){D.__done=true;loadFromCsv(txt);render();try{localStorage.setItem(KEY,txt)}catch(e){}dbg('Versione 7 OK: lette '+D.sale.length+' auto in vendita e '+D.rent.length+' a noleggio.','#1b7f3b')})
+  .then(function(txt){D.__done=true;loadFromCsv(txt);render();try{localStorage.setItem(KEY,txt)}catch(e){}dbg('Versione 9 OK: lette '+D.sale.length+' auto in vendita e '+D.rent.length+' a noleggio.','#1b7f3b')})
   .catch(function(err){D.__done=true;render();console.warn('Errore caricamento Google Sheet:',err);showErr(err.message)});
 }
 })();
